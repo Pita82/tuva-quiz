@@ -37,17 +37,29 @@ button:disabled{opacity:.5;cursor:default}
 .err{margin-top:10px;padding:12px;border-radius:12px;background:#fff5f5;border:2px solid #e03131;line-height:1.45;display:none}
 .note{margin-top:14px;font-size:.88rem;color:#666;line-height:1.4}
 .leg{font-size:.9rem;color:#555;margin-top:6px}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.modes button{flex:1 1 140px;background:#fff;color:#2b2b2b;border:3px solid #ddd;font-size:1.1rem;padding:12px 10px;min-height:52px}
+.modes button.on{background:#ffe066;border-color:#f59f00;font-weight:700}
+.hide{font-size:1.7rem;font-weight:700;color:#1971c2;padding:18px 0}
+.bigL{flex:1 1 100% !important;font-size:1.9rem;padding:24px 22px;min-height:80px}
+.hintb{background:#fff;color:#555;border:2px dashed #aaa;font-size:.95rem;padding:8px 14px;min-height:40px;border-radius:12px;display:none;margin:0 0 6px}
 </style>
 </head>
 <body>
 <div class="w">
  <div class="top"><h1>🎤 Uttalsträning i spanska</h1><a href="index.html">← Tillbaka till quizet</a></div>
  <div class="sub">Prov onsdag 2 dec · Gracias 6, kapitel 5–7</div>
+ <div class="modes">
+  <button id="mT">📖 Med text</button>
+  <button id="mL">👂 Bara ljud</button>
+  <button id="mB">🔀 Blandat</button>
+ </div>
  <div class="bar"><i id="bar"></i></div>
  <div class="card">
   <div class="cnt" id="cnt"></div>
   <div class="sent" id="sent" lang="es"></div>
   <div class="sv" id="sv"></div>
+  <button class="hintb" id="bH">👀 Visa text (tips – räknas som hjälp)</button>
   <div class="btns">
    <button class="b1" id="bL">🔊 Lyssna</button>
    <button class="b2" id="bS">🐢 Långsamt</button>
@@ -174,9 +186,11 @@ var TOPIC="tuvaquiz-0b8e4cc123b0fc5a";
 var SID;
 try{SID=localStorage.getItem("usid");if(!SID){SID=Math.random().toString(36).slice(2,8);localStorage.setItem("usid",SID)}}
 catch(e){SID=Math.random().toString(36).slice(2,8)}
-function logAttempt(idx,score,heard){
+function logAttempt(idx,score,heard,mode,hint){
   try{
-    var body=JSON.stringify({type:"uttal",t:new Date().toISOString(),sid:SID,idx:idx+1,score:score,heard:heard});
+    var o={type:"uttal",t:new Date().toISOString(),sid:SID,idx:idx+1,score:score,heard:heard,mode:mode};
+    if(hint)o.hint=true;
+    var body=JSON.stringify(o);
     var p=fetch("https://ntfy.sh/"+TOPIC,{method:"POST",mode:"no-cors",body:body,keepalive:true});
     if(p&&p.catch)p.catch(function(){});
   }catch(e){}
@@ -187,6 +201,13 @@ var $=function(id){return document.getElementById(id)};
 var last={};          // senaste procent per mening
 try{last=JSON.parse(localStorage.getItem("uscores")||"{}")||{}}catch(e){last={}}
 var shuffleOn=false,redOn=false,list=[],pos=0,listening=false,rec=null,voice=null;
+var modeSel="text",eff="text",hintUsed=false,revealed=false;
+try{var ms=localStorage.getItem("umode");if(ms==="text"||ms==="ljud"||ms==="blandat")modeSel=ms}catch(e){}
+function pickEff(){eff=modeSel==="blandat"?(Math.random()<0.5?"text":"ljud"):modeSel}
+function setModeSel(m){
+  modeSel=m;try{localStorage.setItem("umode",m)}catch(e){}
+  pickEff();show();
+}
 
 function buildList(){
   var cur=list[pos];
@@ -210,19 +231,30 @@ function renderSentence(credits){
 function show(){
   stopAll();clearRes();
   $("bShuf").className=shuffleOn?"on":"";$("bRed").className=redOn?"on":"";
+  $("mT").className=modeSel==="text"?"on":"";$("mL").className=modeSel==="ljud"?"on":"";$("mB").className=modeSel==="blandat"?"on":"";
+  hintUsed=false;revealed=false;pickEff();
   if(!list.length){
     $("cnt").textContent="Öva på de röda";
     $("sent").textContent="Inga röda meningar just nu – grymt jobbat! 🎉";
     $("sv").textContent="Tryck på 🔴 igen för att gå tillbaka till alla meningar.";
     $("bar").style.width="100%";
-    $("bL").disabled=$("bS").disabled=$("bR").disabled=true;return;
+    $("bL").disabled=$("bS").disabled=$("bR").disabled=true;
+    $("bL").className="b1";$("bH").style.display="none";return;
   }
   $("bL").disabled=$("bS").disabled=$("bR").disabled=false;
   var idx=list[pos];
-  $("cnt").textContent=(redOn?"Röda meningar · ":"")+"Mening "+(pos+1)+" av "+list.length;
+  $("cnt").textContent=(redOn?"Röda meningar · ":"")+"Mening "+(pos+1)+" av "+list.length+(modeSel==="blandat"?(eff==="ljud"?" · 👂 Bara ljud":" · 📖 Med text"):"");
   $("bar").style.width=Math.round(100*(pos+1)/list.length)+"%";
+  paint(null);
+}
+function paint(credits){
+  var idx=list[pos],hidden=(eff==="ljud"&&!revealed&&!hintUsed);
+  $("bL").className="b1"+(eff==="ljud"?" bigL":"");
+  $("bH").style.display=(eff==="ljud"&&!revealed&&!hintUsed)?"inline-block":"none";
+  if(credits){renderSentence(credits);$("sv").textContent=S[idx][1];return}
+  if(hidden){$("sent").innerHTML='<div class="hide">👂 Lyssna och säg efter</div>';$("sv").textContent="";return}
   renderSentence(null);
-  $("sv").textContent=S[idx][1];
+  $("sv").textContent=(eff==="ljud"&&!revealed)?"":S[idx][1];
 }
 function go(d){if(!list.length)return;pos=(pos+d+list.length)%list.length;show()}
 
@@ -293,12 +325,12 @@ function startRec(){
     var out=compare(S[idx][0],alts);
     last[idx]=out.pct;
     try{localStorage.setItem("uscores",JSON.stringify(last))}catch(e){}
-    renderSentence(out.credits);
+    revealed=true;paint(out.credits);
     $("pct").textContent=out.pct+" %";
     $("msg").textContent=feedback(out.pct);
     $("heard").textContent="Jag uppfattade: “"+out.heard+"”";
     $("res").style.display="block";
-    logAttempt(idx,out.pct,out.heard);
+    logAttempt(idx,out.pct,out.heard,eff,hintUsed);
   };
   r.onerror=function(ev){
     got=true;
@@ -327,6 +359,10 @@ function startRec(){
 $("bL").onclick=function(){speak(0.85)};
 $("bS").onclick=function(){speak(0.6)};
 $("bR").onclick=startRec;
+$("bH").onclick=function(){hintUsed=true;paint(null)};
+$("mT").onclick=function(){setModeSel("text")};
+$("mL").onclick=function(){setModeSel("ljud")};
+$("mB").onclick=function(){setModeSel("blandat")};
 $("bP").onclick=function(){go(-1)};
 $("bN").onclick=function(){go(1)};
 $("bShuf").onclick=function(){shuffleOn=!shuffleOn;buildList();show()};
