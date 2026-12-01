@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spanskaquiz kap 5–7</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,Segoe UI,sans-serif;background:#fff4e6;color:#2b2b2b}
+.w{max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:8px 0}.sub{color:#777;font-size:.9rem}
+.bar{height:10px;background:#f1d9b5;border-radius:6px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;background:#e8590c;width:0;transition:width .3s}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 8px #0001}
+.cat{font-size:.8rem;text-transform:uppercase;color:#e8590c;font-weight:700;letter-spacing:.05em}
+.q{font-size:1.25rem;margin:10px 0 14px;font-weight:600}
+button.o{display:block;width:100%;text-align:left;font-size:1.1rem;padding:14px;margin:8px 0;border:2px solid #ddd;background:#fff;border-radius:12px;cursor:pointer}
+button.o.r{border-color:#2f9e44;background:#d3f9d8}button.o.x{border-color:#e03131;background:#ffe3e3}
+button.n{margin-top:12px;font-size:1.1rem;padding:12px 22px;border:0;border-radius:12px;background:#e8590c;color:#fff;cursor:pointer}
+.fb{margin-top:8px;font-weight:600}.big{font-size:2.4rem;font-weight:800;text-align:center;margin:10px 0}
+.hid{display:none}
+</style></head><body><div class="w">
+<h1>🇪🇸 Spanskaquiz – kapitel 5–7</h1>
+<div class="sub">Gracias 6 · 30 frågor · Träna inför provet onsdag 2 dec</div>
+<div class="bar"><i id="p"></i></div>
+<div class="card" id="c"></div>
+</div>
+<script>
+const D=[{"g": "Tal och färger", "q": "¿Cuánto es seis más siete?", "o": ["doce", "catorce", "trece"], "a": 2}, {"g": "Tal och färger", "q": "¿Cuánto es nueve más seis?", "o": ["dieciséis", "quince", "catorce"], "a": 1}, {"g": "Tal och färger", "q": "Vilket tal saknas? dieciséis, quince, ___, trece", "o": ["doce", "catorce", "diecisiete"], "a": 1}, {"g": "Tal och färger", "q": "Vilken rad visar 9, 4, 7 och 2 i rätt ordning?", "o": ["cuatro, nueve, dos, siete", "nueve, cuatro, siete, dos", "nueve, siete, cuatro, dos"], "a": 1}, {"g": "Tal och färger", "q": "Vilket tal är störst?", "o": ["once", "trece", "diecisiete"], "a": 2}, {"g": "Tal och färger", "q": "Hur säger du en röd cykel?", "o": ["una bicicleta rojo", "una bicicleta roja", "una bicicleta negra"], "a": 1}, {"g": "Tal och färger", "q": "Hur säger du en svart ryggsäck?", "o": ["una mochila blanco", "una mochila negra", "una mochila gris"], "a": 1}, {"g": "Tal och färger", "q": "Vad betyder un gato blanco?", "o": ["en vit katt", "en vit hund", "en grå katt"], "a": 0}, {"g": "Tal och färger", "q": "Hur säger du en blå penna?", "o": ["un bolígrafo azul", "un bolígrafo gris", "un bolígrafo amarillo"], "a": 0}, {"g": "Tal och färger", "q": "Vad betyder un perro gris?", "o": ["en grå hund", "en svart hund", "en grå katt"], "a": 0}, {"g": "Verb och meningar", "q": "Lucía vive ___ Sevilla.", "o": ["en", "es", "soy"], "a": 0}, {"g": "Verb och meningar", "q": "Vivo en Malmö, pero ___ de Chile.", "o": ["hay", "tengo", "soy"], "a": 2}, {"g": "Verb och meningar", "q": "¿Qué ___ en tu mochila?", "o": ["eres", "soy", "hay"], "a": 2}, {"g": "Verb och meningar", "q": "¿Cuántos años ___? — Tengo doce años.", "o": ["tienes", "tengo", "se llama"], "a": 0}, {"g": "Verb och meningar", "q": "¿Cómo ___? — Me llamo Sara.", "o": ["se llama", "me llamo", "te llamas"], "a": 2}, {"g": "Verb och meningar", "q": "Mi amigo ___ Mateo.", "o": ["te llamas", "me llamo", "se llama"], "a": 2}, {"g": "Verb och meningar", "q": "Hoy ___ mi cumpleaños.", "o": ["hay", "soy", "es"], "a": 2}, {"g": "Verb och meningar", "q": "Vilken mening betyder Jag har en hund?", "o": ["Tengo un perro.", "Tiene un perro.", "Quiero un perro."], "a": 0}, {"g": "Verb och meningar", "q": "Vilken mening har rätt ordföljd?", "o": ["Mi deporte es el favorito fútbol.", "El mi deporte favorito fútbol es.", "Mi deporte favorito es el fútbol."], "a": 2}, {"g": "Verb och meningar", "q": "Vilken mening betyder Kanske är det en mus?", "o": ["Quizás es un ratón.", "Quizás es un perro.", "Claro que es un ratón."], "a": 0}, {"g": "Frågor, svar och länder", "q": "¿Cuántos días hay en una semana?", "o": ["Hay siete días.", "Hay seis días.", "Hay ocho días."], "a": 0}, {"g": "Frågor, svar och länder", "q": "Vad betyder ¿Qué es esto?", "o": ["Vilken dag är det?", "Vad heter du?", "Vad är det här?"], "a": 2}, {"g": "Frågor, svar och länder", "q": "Vad betyder ¿Cuál es tu color favorito?", "o": ["Vilken är din favoritfärg?", "Vilken färg har din ryggsäck?", "Vilken är din favoritsport?"], "a": 0}, {"g": "Frågor, svar och länder", "q": "Vilket svar passar till ¿Qué quieres?", "o": ["Soy de Perú.", "Quiero un perro.", "Tengo doce años."], "a": 1}, {"g": "Frågor, svar och länder", "q": "Hur säger du Jag gillar fotboll?", "o": ["Me gusta el fútbol.", "Te gusta el fútbol.", "No me gusta el fútbol."], "a": 0}, {"g": "Frågor, svar och länder", "q": "Hur svarar du Självklart när någon frågar om du vill spela?", "o": ["No sé.", "Hasta luego.", "Claro que sí."], "a": 2}, {"g": "Frågor, svar och länder", "q": "Vad betyder mañana i meningen Mañana es mi cumpleaños?", "o": ["i går", "i morgon", "i dag"], "a": 1}, {"g": "Frågor, svar och länder", "q": "Bogotá es la capital de ___.", "o": ["Chile", "Colombia", "México"], "a": 1}, {"g": "Frågor, svar och länder", "q": "Vilken stad är huvudstad i Peru?", "o": ["Buenos Aires", "Lima", "Santiago"], "a": 1}, {"g": "Frågor, svar och länder", "q": "Vilket svar passar till ¿Cómo estás?", "o": ["Me llamo Alba.", "Muy bien, gracias.", "Tengo once años."], "a": 1}];
+let order,i,score,wrong;
+function shuf(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
+function start(list){order=list;i=0;score=0;wrong=[];show()}
+function show(){
+ const c=document.getElementById('c');
+ document.getElementById('p').style.width=(i/order.length*100)+'%';
+ if(i>=order.length){
+  const pct=Math.round(score/order.length*100);
+  c.innerHTML=`<div class="big">${score} / ${order.length}</div><div style="text-align:center;font-size:1.2rem">${pct>=90?'Fantastiskt! ¡Excelente! 🎉':pct>=70?'Bra jobbat! ¡Muy bien! 👍':'Fortsätt träna, du blir bättre! 💪'}</div>`
+  +(wrong.length?`<button class="n" onclick="start(shuf(wrong.slice()))">Träna på de ${wrong.length} jag hade fel</button> `:'')
+  +`<button class="n" onclick="start(shuf(D))">Kör alla igen</button>`;
+  return}
+ const q=order[i];const opts=shuf(q.o.map((t,k)=>({t,ok:k===q.a})));
+ c.innerHTML=`<div class="cat">${q.g} · fråga ${i+1} av ${order.length}</div><div class="q">${q.q}</div><div id="os"></div><div class="fb" id="fb"></div><div id="nx"></div>`;
+ const os=document.getElementById('os');
+ opts.forEach(o=>{const b=document.createElement('button');b.className='o';b.textContent=o.t;
+  b.onclick=()=>{
+   [...os.children].forEach((x,k)=>{x.disabled=true;if(opts[k].ok)x.classList.add('r')});
+   if(o.ok){score++;document.getElementById('fb').textContent='✅ Rätt!'}
+   else{b.classList.add('x');wrong.push(q);document.getElementById('fb').textContent='❌ Nästan! Rätt svar är markerat med grönt.'}
+   document.getElementById('nx').innerHTML=`<button class="n" onclick="i++;show()">${i+1>=order.length?'Se resultat':'Nästa →'}</button>`;
+  };os.appendChild(b)});
+}
+start(shuf(D));
+</script></body></html>
