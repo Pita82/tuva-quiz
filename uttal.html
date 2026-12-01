@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tuvas uttalsträning – spanska</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,system-ui,Segoe UI,sans-serif;background:#fff4e6;color:#2b2b2b;-webkit-text-size-adjust:100%}
+.w{max-width:680px;margin:0 auto;padding:16px}
+h1{font-size:1.5rem;margin:8px 0}
+.sub{color:#777;font-size:.9rem}
+a{color:#d9480f}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.bar{height:10px;background:#f1d9b5;border-radius:6px;overflow:hidden;margin:12px 0}
+.bar i{display:block;height:100%;background:#e8590c;width:0;transition:width .3s}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 8px #0001}
+.cnt{font-size:.85rem;color:#e8590c;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.sent{font-size:1.9rem;line-height:1.6;margin:12px 0 4px;font-weight:700}
+.sent .wd{display:inline-block;padding:0 8px;margin:2px 3px;border-radius:10px;border:3px solid transparent}
+.sent .wd.g{background:#d3f9d8;border-color:#2f9e44;color:#1b6b2c}
+.sent .wd.o{background:#ffe8cc;border-color:#f08c00;color:#9c5a00}
+.sent .wd.r{background:#ffe3e3;border-color:#e03131;color:#b02525}
+.sv{color:#666;font-size:1.05rem;margin-bottom:8px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+button{font-family:inherit;font-size:1.25rem;padding:16px 22px;border:0;border-radius:16px;cursor:pointer;color:#fff;min-height:56px;touch-action:manipulation}
+button:disabled{opacity:.5;cursor:default}
+.b1{background:#1971c2}.b2{background:#5c7cfa}.b3{background:#e8590c;flex:1 1 200px}
+.nav button{background:#fff;color:#2b2b2b;border:2px solid #ddd;font-size:1.05rem;padding:12px 16px;min-height:48px}
+.nav button.on{background:#ffe066;border-color:#f59f00;font-weight:700}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.rec{animation:p 1s infinite}@keyframes p{50%{box-shadow:0 0 0 10px #e0313144}}
+.res{margin-top:10px;padding:14px;border-radius:14px;background:#f8f9fa;display:none}
+.pct{font-size:2.6rem;font-weight:800}
+.msg{font-size:1.2rem;font-weight:700;margin:2px 0 8px}
+.heard{font-size:1rem;color:#444}
+.err{margin-top:10px;padding:12px;border-radius:12px;background:#fff5f5;border:2px solid #e03131;line-height:1.45;display:none}
+.note{margin-top:14px;font-size:.88rem;color:#666;line-height:1.4}
+.leg{font-size:.9rem;color:#555;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="w">
+ <div class="top"><h1>🎤 Uttalsträning i spanska</h1><a href="index.html">← Tillbaka till quizet</a></div>
+ <div class="sub">Prov onsdag 2 dec · Gracias 6, kapitel 5–7</div>
+ <div class="bar"><i id="bar"></i></div>
+ <div class="card">
+  <div class="cnt" id="cnt"></div>
+  <div class="sent" id="sent" lang="es"></div>
+  <div class="sv" id="sv"></div>
+  <div class="btns">
+   <button class="b1" id="bL">🔊 Lyssna</button>
+   <button class="b2" id="bS">🐢 Långsamt</button>
+   <button class="b3" id="bR">🎤 Säg den</button>
+  </div>
+  <div class="err" id="err"></div>
+  <div class="res" id="res">
+   <div class="pct" id="pct"></div>
+   <div class="msg" id="msg"></div>
+   <div class="heard" id="heard"></div>
+   <div class="leg">✓ rätt (grönt) · ~ nästan (orange) · ✗ saknas eller fel (rött)</div>
+  </div>
+  <div class="nav">
+   <button id="bP">← Föregående</button>
+   <button id="bN">Nästa →</button>
+   <button id="bShuf">🔀 Slumpa</button>
+   <button id="bRed">🔴 Öva på de röda</button>
+  </div>
+ </div>
+ <div class="note">Bedömningen är en uppskattning från webbläsarens taligenkänning. Den kan ha fel även när du säger rätt – prova gärna en gång till i ett tyst rum.</div>
+</div>
+<script>
+/* ===== JÄMFÖRELSE (testas i node) ===== */
+//COMPARE_START
+var NUMW=["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciseis","diecisiete","dieciocho","diecinueve","veinte"];
+function norm(s){
+  s=String(s||"").toLowerCase();
+  try{s=s.normalize("NFD").replace(/[\u0300-\u036f]/g,"")}catch(e){}
+  s=s.replace(/\+/g," mas ").replace(/=/g," son ");
+  s=s.replace(/[¿¡.,!?;:"'“”«»()\-–—]/g," ");
+  return s.split(/\s+/).filter(Boolean).map(function(w){return /^\d+$/.test(w)&&+w<=20?NUMW[+w]:w});
+}
+function lev(a,b){
+  var m=a.length,n=b.length,d=[],i,j;
+  for(i=0;i<=m;i++){d[i]=[i]}
+  for(j=0;j<=n;j++){d[0][j]=j}
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++){
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  }
+  return d[m][n];
+}
+/* 1 = rätt, 0.5 = nästan, 0 = fel */
+function wordCredit(t,h){
+  if(t===h)return 1;
+  var dist=lev(t,h);
+  if(dist===1&&Math.max(t.length,h.length)>=4)return 0.5;
+  if(dist===2&&Math.min(t.length,h.length)>=7)return 0.5;
+  return 0;
+}
+/* Justera ordning med dynamisk programmering så att ett saknat ord inte förskjuter resten */
+function alignScore(target,heard){
+  var T=target.length,H=heard.length,i,j,SKIPH=0.15;
+  var c=[],bk=[];
+  for(i=0;i<=T;i++){c[i]=[];bk[i]=[]}
+  c[0][0]=0;
+  for(i=1;i<=T;i++){c[i][0]=c[i-1][0]+1;bk[i][0]="t"}
+  for(j=1;j<=H;j++){c[0][j]=c[0][j-1]+SKIPH;bk[0][j]="h"}
+  for(i=1;i<=T;i++)for(j=1;j<=H;j++){
+    var cr=wordCredit(target[i-1],heard[j-1]);
+    var best=c[i-1][j-1]+(1-cr),how="m";
+    if(c[i-1][j]+1<best){best=c[i-1][j]+1;how="t"}
+    if(c[i][j-1]+SKIPH<best){best=c[i][j-1]+SKIPH;how="h"}
+    c[i][j]=best;bk[i][j]=how;
+  }
+  var credits=[],k;
+  for(k=0;k<T;k++)credits[k]=0;
+  i=T;j=H;
+  while(i>0||j>0){
+    var w=bk[i][j];
+    if(i>0&&j>0&&w==="m"){credits[i-1]=wordCredit(target[i-1],heard[j-1]);i--;j--}
+    else if(i>0&&(w==="t"||j===0)){i--}
+    else{j--}
+  }
+  var sum=0;for(k=0;k<T;k++)sum+=credits[k];
+  return {credits:credits,pct:T?Math.round(100*sum/T):0};
+}
+function compare(targetText,alternatives){
+  var target=norm(targetText),best=null,bestHeard="";
+  for(var a=0;a<alternatives.length;a++){
+    var r=alignScore(target,norm(alternatives[a]));
+    if(!best||r.pct>best.pct){best=r;bestHeard=alternatives[a]}
+  }
+  if(!best){best={credits:target.map(function(){return 0}),pct:0}}
+  return {credits:best.credits,pct:best.pct,heard:bestHeard};
+}
+//COMPARE_END
+
+/* ===== MENINGAR ===== */
+var S=[
+["Seis más siete son trece.","Sex plus sju är tretton."],
+["Nueve más seis son quince.","Nio plus sex är femton."],
+["Tengo doce años.","Jag är tolv år."],
+["Hay diecisiete libros en mi mochila.","Det finns sjutton böcker i min ryggsäck."],
+["Tengo una bicicleta roja.","Jag har en röd cykel."],
+["Mi mochila es negra.","Min ryggsäck är svart."],
+["Tengo un gato blanco.","Jag har en vit katt."],
+["Quiero un bolígrafo azul.","Jag vill ha en blå penna."],
+["Es un perro gris.","Det är en grå hund."],
+["Lucía vive en Sevilla.","Lucía bor i Sevilla."],
+["Vivo en Malmö, pero soy de Chile.","Jag bor i Malmö, men jag kommer från Chile."],
+["¿Qué hay en tu mochila?","Vad finns i din ryggsäck?"],
+["¿Cuántos años tienes?","Hur gammal är du?"],
+["¿Cómo te llamas?","Vad heter du?"],
+["Me llamo Sara.","Jag heter Sara."],
+["Mi amigo se llama Mateo.","Min vän heter Mateo."],
+["Hoy es mi cumpleaños.","Idag är det min födelsedag."],
+["Tengo un perro.","Jag har en hund."],
+["Mi deporte favorito es el fútbol.","Min favoritsport är fotboll."],
+["Quizás es un ratón.","Kanske är det en mus."],
+["Hay siete días en una semana.","Det finns sju dagar i en vecka."],
+["¿Qué es esto?","Vad är det här?"],
+["¿Cuál es tu color favorito?","Vilken är din favoritfärg?"],
+["Quiero un perro.","Jag vill ha en hund."],
+["Me gusta el fútbol.","Jag gillar fotboll."],
+["Claro que sí.","Självklart."],
+["Mañana es mi cumpleaños.","I morgon är det min födelsedag."],
+["Bogotá es la capital de Colombia.","Bogotá är Colombias huvudstad."],
+["Lima es la capital de Perú.","Lima är Perus huvudstad."],
+["Muy bien, gracias.","Mycket bra, tack."]
+];
+
+/* ===== LOGGNING ===== */
+var TOPIC="tuvaquiz-0b8e4cc123b0fc5a";
+var SID;
+try{SID=localStorage.getItem("usid");if(!SID){SID=Math.random().toString(36).slice(2,8);localStorage.setItem("usid",SID)}}
+catch(e){SID=Math.random().toString(36).slice(2,8)}
+function logAttempt(idx,score,heard){
+  try{
+    var body=JSON.stringify({type:"uttal",t:new Date().toISOString(),sid:SID,idx:idx+1,score:score,heard:heard});
+    var p=fetch("https://ntfy.sh/"+TOPIC,{method:"POST",mode:"no-cors",body:body,keepalive:true});
+    if(p&&p.catch)p.catch(function(){});
+  }catch(e){}
+}
+
+/* ===== TILLSTÅND ===== */
+var $=function(id){return document.getElementById(id)};
+var last={};          // senaste procent per mening
+try{last=JSON.parse(localStorage.getItem("uscores")||"{}")||{}}catch(e){last={}}
+var shuffleOn=false,redOn=false,list=[],pos=0,listening=false,rec=null,voice=null;
+
+function buildList(){
+  var cur=list[pos];
+  var idxs=[];
+  for(var i=0;i<S.length;i++){if(!redOn||(last[i]!==undefined&&last[i]<80))idxs.push(i)}
+  if(shuffleOn){for(var k=idxs.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var t=idxs[k];idxs[k]=idxs[j];idxs[j]=t}}
+  list=idxs;pos=0;
+  if(cur!==undefined&&!redOn){var f=list.indexOf(cur);if(f>=0)pos=f}
+}
+function showErr(html){var e=$("err");e.innerHTML=html;e.style.display=html?"block":"none"}
+function clearRes(){$("res").style.display="none";showErr("")}
+function renderSentence(credits){
+  var words=S[list[pos]][0].split(/\s+/),h="";
+  for(var i=0;i<words.length;i++){
+    var cls="",mark="";
+    if(credits){var c=credits[i];cls=c===1?"g":c===0.5?"o":"r";mark=c===1?" ✓":c===0.5?" ~":" ✗"}
+    h+='<span class="wd '+cls+'">'+words[i].replace(/&/g,"&amp;").replace(/</g,"&lt;")+(credits?'<small>'+mark+'</small>':'')+'</span> ';
+  }
+  $("sent").innerHTML=h;
+}
+function show(){
+  stopAll();clearRes();
+  $("bShuf").className=shuffleOn?"on":"";$("bRed").className=redOn?"on":"";
+  if(!list.length){
+    $("cnt").textContent="Öva på de röda";
+    $("sent").textContent="Inga röda meningar just nu – grymt jobbat! 🎉";
+    $("sv").textContent="Tryck på 🔴 igen för att gå tillbaka till alla meningar.";
+    $("bar").style.width="100%";
+    $("bL").disabled=$("bS").disabled=$("bR").disabled=true;return;
+  }
+  $("bL").disabled=$("bS").disabled=$("bR").disabled=false;
+  var idx=list[pos];
+  $("cnt").textContent=(redOn?"Röda meningar · ":"")+"Mening "+(pos+1)+" av "+list.length;
+  $("bar").style.width=Math.round(100*(pos+1)/list.length)+"%";
+  renderSentence(null);
+  $("sv").textContent=S[idx][1];
+}
+function go(d){if(!list.length)return;pos=(pos+d+list.length)%list.length;show()}
+
+/* ===== UPPLÄSNING ===== */
+function pickVoice(){
+  try{
+    var vs=speechSynthesis.getVoices(),i;
+    voice=null;
+    for(i=0;i<vs.length;i++)if(vs[i].lang&&vs[i].lang.replace("_","-").toLowerCase()==="es-es"){voice=vs[i];break}
+    if(!voice)for(i=0;i<vs.length;i++)if(vs[i].lang&&vs[i].lang.toLowerCase().indexOf("es")===0){voice=vs[i];break}
+  }catch(e){}
+}
+function speak(rate){
+  if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined"){
+    showErr("😕 Den här webbläsaren kan inte läsa upp text. Prova <b>Safari</b> eller <b>Chrome</b>.");return;
+  }
+  showErr("");
+  try{
+    speechSynthesis.cancel();
+    if(!voice)pickVoice();
+    var u=new SpeechSynthesisUtterance(S[list[pos]][0]);
+    u.lang="es-ES";u.rate=rate;
+    if(voice)u.voice=voice;
+    speechSynthesis.speak(u);
+  }catch(e){showErr("😕 Det gick inte att spela upp ljudet. Kolla att ljudet är på och försök igen.")}
+}
+function stopAll(){
+  try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}
+  if(rec){try{rec.abort()}catch(e){}rec=null}
+  setListening(false);
+}
+function setListening(on){
+  listening=on;
+  var b=$("bR");b.textContent=on?"🔴 Jag lyssnar…":"🎤 Säg den";
+  b.className="b3"+(on?" rec":"");
+}
+
+/* ===== INSPELNING ===== */
+function feedback(p){
+  if(p>=95)return "Perfekt! Så ska det låta! 🌟";
+  if(p>=80)return "Jättebra! 🎉";
+  if(p>=60)return "Bra försök! Lyssna igen och försök på de röda orden. 💪";
+  if(p>=30)return "Lyssna igen och försök på de röda orden. Du klarar det! 🐢";
+  return "Ingen fara! Tryck på 🐢 Långsamt, lyssna och säg det ord för ord.";
+}
+function startRec(){
+  if(listening){stopAll();return}
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    showErr("😕 Den här webbläsaren kan inte lyssna på dig (ingen taligenkänning). Öppna sidan i <b>Safari</b> (iPad) eller <b>Chrome</b> (dator) och försök igen. Du kan fortfarande träna med 🔊 Lyssna.");
+    return;
+  }
+  clearRes();
+  try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}
+  var idx=list[pos],got=false,r;
+  try{
+    r=new SR();r.lang="es-ES";r.interimResults=false;r.maxAlternatives=3;r.continuous=false;
+  }catch(e){showErr("😕 Taligenkänningen kunde inte startas. Prova Safari eller Chrome.");return}
+  rec=r;
+  r.onresult=function(ev){
+    got=true;
+    var alts=[];
+    try{
+      var res=ev.results[ev.results.length-1];
+      for(var i=0;i<res.length;i++)alts.push(res[i].transcript);
+    }catch(e){}
+    if(!alts.length){return}
+    var out=compare(S[idx][0],alts);
+    last[idx]=out.pct;
+    try{localStorage.setItem("uscores",JSON.stringify(last))}catch(e){}
+    renderSentence(out.credits);
+    $("pct").textContent=out.pct+" %";
+    $("msg").textContent=feedback(out.pct);
+    $("heard").textContent="Jag uppfattade: “"+out.heard+"”";
+    $("res").style.display="block";
+    logAttempt(idx,out.pct,out.heard);
+  };
+  r.onerror=function(ev){
+    got=true;
+    var c=ev&&ev.error;
+    if(c==="not-allowed"||c==="service-not-allowed"){
+      showErr("🎤 Jag får inte använda mikrofonen. <b>Tillåt mikrofon</b> för den här sidan (på iPad: Inställningar → Safari → Mikrofon, eller tryck på ”aA” i adressfältet → Webbplatsinställningar). På iPad måste också Siri/diktering vara på. Ladda sedan om sidan. Tips: använd <b>Safari</b> eller <b>Chrome</b>.");
+    }else if(c==="no-speech"){
+      showErr("🤫 Jag hörde ingenting. Tryck på 🎤 och säg meningen högt och tydligt.");
+    }else if(c==="audio-capture"){
+      showErr("🎤 Hittar ingen mikrofon. Kolla att en mikrofon är ansluten och tillåten.");
+    }else if(c==="network"){
+      showErr("📡 Taligenkänningen behöver internet. Kolla nätet och försök igen.");
+    }else if(c!=="aborted"){
+      showErr("😕 Något gick fel med taligenkänningen ("+c+"). Försök igen, eller prova Safari/Chrome.");
+    }
+  };
+  r.onend=function(){
+    setListening(false);rec=null;
+    if(!got)showErr("🤫 Jag hörde ingenting. Tryck på 🎤 och säg meningen högt och tydligt.");
+  };
+  try{r.start();setListening(true)}
+  catch(e){setListening(false);rec=null;showErr("😕 Taligenkänningen kunde inte startas. Ladda om sidan och försök igen.")}
+}
+
+/* ===== KNAPPAR ===== */
+$("bL").onclick=function(){speak(0.85)};
+$("bS").onclick=function(){speak(0.6)};
+$("bR").onclick=startRec;
+$("bP").onclick=function(){go(-1)};
+$("bN").onclick=function(){go(1)};
+$("bShuf").onclick=function(){shuffleOn=!shuffleOn;buildList();show()};
+$("bRed").onclick=function(){redOn=!redOn;buildList();show()};
+try{if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}}catch(e){}
+buildList();show();
+</script>
+</body>
+</html>
